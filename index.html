@@ -1,414 +1,309 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>المتحف الرقمي | القهوة السعودية ويوم التأسيس</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #14100d;
-            --card-bg: #1e1814;
-            --gold: #c9a063;
-            --gold-light: #e6c896;
-            --burgundy: #4a151b;
-            --text-main: #f5efe6;
-            --text-muted: #b8aba0;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>دار القهوة | متحف الضيافة السعودية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0e1d19;
+      --panel-bg: rgba(16, 33, 28, 0.92);
+      --panel-border: rgba(212, 175, 95, 0.35);
+      --gold: #d8b263;
+      --gold-soft: #ebd29b;
+      --cream: #f5efe2;
+      --cream-muted: #cfc4ae;
+      --green-pedestal: #183b31;
+      --copper: #b57942;
+      --danger: #e09166;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Cairo', sans-serif;
-        }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--cream);
+      font-family: 'Tajawal', sans-serif;
+    }
 
-        header {
-            background: radial-gradient(circle at top, #2c2119 0%, var(--bg-dark) 80%);
-            text-align: center;
-            padding: 75px 20px 55px;
-            border-bottom: 1px solid rgba(201, 160, 99, 0.2);
-        }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
 
-        header h1 {
-            font-size: 2.6rem;
-            color: var(--gold);
-            font-weight: 900;
-            margin-bottom: 12px;
-        }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
 
-        header p {
-            max-width: 650px;
-            margin: 0 auto 28px;
-            color: var(--text-muted);
-            font-size: 1.05rem;
-        }
+    canvas:active {
+      cursor: grabbing;
+    }
 
-        .tabs {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
+    /* Top Bar */
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
 
-        .tab-btn {
-            background: transparent;
-            border: 1px solid var(--gold);
-            color: var(--gold);
-            padding: 10px 24px;
-            border-radius: 30px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
+    .top-bar > * {
+      pointer-events: auto;
+    }
 
-        .tab-btn.active, .tab-btn:hover {
-            background: var(--gold);
-            color: var(--bg-dark);
-        }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-        .container {
-            max-width: 1200px;
-            margin: 45px auto;
-            padding: 0 20px;
-        }
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 8px 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
 
-        .gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 28px;
-        }
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #8f6528);
+      color: #10201b;
+      display: grid;
+      place-items: center;
+      font-family: 'Amiri', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
 
-        .exhibit-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(201, 160, 99, 0.15);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-        }
+    .brand-text small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--gold-soft);
+      line-height: 1.2;
+    }
 
-        .exhibit-card:hover {
-            transform: translateY(-7px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
-            border-color: var(--gold);
-        }
+    .brand-text strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--cream);
+      line-height: 1.25;
+    }
 
-        .exhibit-img-wrapper {
-            position: relative;
-            height: 230px;
-            overflow: hidden;
-            background: #0d0a08;
-        }
+    .btn {
+      background: var(--panel-bg);
+      color: var(--cream);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-        .exhibit-img-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
-        }
+    .btn:hover {
+      border-color: var(--gold);
+      background: rgba(27, 54, 46, 0.96);
+    }
 
-        .exhibit-card:hover .exhibit-img-wrapper img {
-            transform: scale(1.05);
-        }
+    .btn:active {
+      transform: scale(0.97);
+    }
 
-        .badge {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            background: rgba(20, 16, 13, 0.88);
-            color: var(--gold);
-            border: 1px solid var(--gold);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
+    .btn-gold {
+      background: linear-gradient(135deg, #e2be70, #b88b3d);
+      color: #101e19;
+      border-color: #f0d494;
+      font-weight: 800;
+    }
 
-        .badge.founding {
-            background: rgba(74, 21, 27, 0.92);
-            color: var(--gold-light);
-        }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #eccb83, #c69847);
+    }
 
-        .exhibit-info {
-            padding: 20px;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
+    /* Center Hint Banner */
+    .look-hint {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(14, 29, 25, 0.82);
+      border: 1px solid rgba(216, 178, 99, 0.3);
+      color: var(--gold-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      pointer-events: none;
+    }
 
-        .exhibit-info h3 {
-            color: var(--gold-light);
-            font-size: 1.2rem;
-            margin-bottom: 8px;
-        }
+    /* Station Info Card (Bottom Right) */
+    .station-panel {
+      position: fixed;
+      right: 14px;
+      bottom: 112px;
+      z-index: 18;
+      width: min(360px, calc(100vw - 28px));
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    }
 
-        .exhibit-info p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 14px;
-        }
+    .station-meta {
+      font-size: 0.76rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
 
-        .view-btn {
-            color: var(--gold);
-            font-weight: 700;
-            font-size: 0.88rem;
-        }
+    .station-title {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
 
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            inset: 0;
-            background: rgba(10, 8, 6, 0.92);
-            backdrop-filter: blur(6px);
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
+    .station-desc {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      color: var(--cream-muted);
+      line-height: 1.55;
+    }
 
-        .modal.open {
-            display: flex;
-        }
+    .station-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
 
-        .modal-content {
-            background: var(--card-bg);
-            border: 1px solid var(--gold);
-            border-radius: 16px;
-            max-width: 850px;
-            width: 100%;
-            overflow: hidden;
-            position: relative;
-        }
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(216, 178, 99, 0.14);
+      color: var(--gold-soft);
+      border: 1px solid rgba(216, 178, 99, 0.25);
+    }
 
-        .close-modal {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            background: rgba(0, 0, 0, 0.75);
-            color: var(--gold);
-            border: 1px solid var(--gold);
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            font-size: 1.2rem;
-            cursor: pointer;
-            z-index: 10;
-        }
+    .tag-ai {
+      background: rgba(224, 145, 102, 0.18);
+      color: #ffcca9;
+      border-color: rgba(224, 145, 102, 0.4);
+    }
 
-        .modal-body img {
-            width: 100%;
-            max-height: 460px;
-            object-fit: contain;
-            background: #0b0907;
-        }
+    /* Left Card Button */
+    .open-card-btn {
+      position: fixed;
+      left: 14px;
+      bottom: 112px;
+      z-index: 18;
+    }
 
-        .modal-text {
-            padding: 22px 26px;
-        }
+    /* Bottom Controls */
+    .bottom-controls {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
 
-        .modal-text h2 {
-            color: var(--gold);
-            margin-bottom: 8px;
-        }
+    .bottom-controls > * {
+      pointer-events: auto;
+    }
 
-        footer {
-            text-align: center;
-            padding: 30px 20px;
-            border-top: 1px solid rgba(201, 160, 99, 0.15);
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-top: 50px;
-        }
-    </style>
-</head>
-<body>
+    .pad-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
 
-    <header>
-        <h1>المتحف الرقمي للتراث والإبداع</h1>
-        <p>معرض رقمي تفاعلي يجمع تصاميم القهوة السعودية ويوم التأسيس عبر GitHub Pages</p>
-        <div class="tabs">
-            <button class="tab-btn active" onclick="filterGallery('all', this)">جميع الأعمال (8)</button>
-            <button class="tab-btn" onclick="filterGallery('coffee', this)">القهوة السعودية</button>
-            <button class="tab-btn" onclick="filterGallery('founding', this)">يوم التأسيس</button>
-        </div>
-    </header>
+    .pad-label {
+      font-size: 0.7rem;
+      color: var(--gold-soft);
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
 
-    <main class="container">
-        <div class="gallery" id="gallery">
+    .move-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 34px);
+      grid-template-rows: repeat(2, 32px);
+      gap: 4px;
+      justify-content: center;
+    }
 
-            <div class="exhibit-card" data-category="coffee" onclick="openModal(this)">
-                <div class="exhibit-img-wrapper">
-                    <span class="badge">القهوة السعودية</span>
-                    <img src="IMG_5705.jpeg" alt="عمل 1 - القهوة السعودية">
-                </div>
-                <div class="exhibit-info">
-                    <div>
-                        <h3>القهوة السعودية — لوحة 1</h3>
-                        <p>تصميم إبداعي مستوحى من أصالة القهوة السعودية ودفء الضيافة.</p>
-                    </div>
-                    <span class="view-btn">استعراض اللوحة ←</span>
-                </div>
-            </div>
+    .pad-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(216, 178, 99, 0.28);
+      color: var(--cream);
+      border-radius: 8px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
 
-            <div class="exhibit-card" data-category="coffee" onclick="openModal(this)">
-                <div class="exhibit-img-wrapper">
-                    <span class="badge">القهوة السعودية</span>
-                    <img src="IMG_5706.jpeg" alt="عمل 2 - القهوة السعودية">
-                </div>
-                <div class="exhibit-info">
-                    <div>
-                        <h3>القهوة السعودية — لوحة 2</h3>
-                        <p>إبراز تفاصيل الهيل والزعفران والدلة بلمسة بصرية معاصرة.</p>
-                    </div>
-                    <span class="view-btn">استعراض اللوحة ←</span>
-                </div>
-            </div>
+    .pad-btn:hover, .pad-btn.active {
+      background: rgba(216, 178, 99, 0.25);
+      border-color: var(--gold);
+    }
 
-            <div class="exhibit-card" data-category="coffee" onclick="openModal(this)">
-                <div class="exhibit-img-wrapper">
-                    <span class="badge">القهوة السعودية</span>
-                    <img src="IMG_5707.jpeg" alt="عمل 3 - القهوة السعودية">
-                </div>
-                <div class="exhibit-info">
-                    <div>
-                        <h3>القهوة السعودية — لوحة 3</h3>
-                        <p>رحلة التحميص والموروث الثقافي في تكوين بصري متكامل.</p>
-                    </div>
-                    <span class="view-btn">استعراض اللوحة ←</span>
-                </div>
-            </div>
-
-            <div class="exhibit-card" data-category="coffee" onclick="openModal(this)">
-                <div class="exhibit-img-wrapper">
-                    <span class="badge">القهوة السعودية</span>
-                    <img src="IMG_5709.jpeg" alt="عمل 4 - القهوة السعودية">
-                </div>
-                <div class="exhibit-info">
-                    <div>
-                        <h3>القهوة السعودية — لوحة 4</h3>
-                        <p>رؤية إبداعية تجمع بين الأصالة والبساطة الحديثة.</p>
-                    </div>
-                    <span class="view-btn">استعراض اللوحة ←</span>
-                </div>
-            </div>
-
-            <div class="exhibit-card" data-category="founding" onclick="openModal(this)">
-                <div class="exhibit-img-wrapper">
-                    <span class="badge founding">يوم التأسيس</span>
-                    <img src="IMG_5710.jpeg" alt="عمل 5 - يوم التأسيس">
-                </div>
-                <div class="exhibit-info">
-                    <div>
-                        <h3>يوم التأسيس — لوحة 1</h3>
-                        <p>احتفاء بجذور الدولة السعودية الأولى ورموز التاريخ العريق.</p>
-                    </div>
-                    <span class="view-btn">استعراض اللوحة ←</span>
-                </div>
-            </div>
-
-            <div class="exhibit-card" data-category="founding" onclick="openModal(this)">
-                <div class="exhibit-img-wrapper">
-                    <span class="badge founding">يوم التأسيس</span>
-                    <img src="IMG_5711.jpeg" alt="عمل 6 - يوم التأسيس">
-                </div>
-                <div class="exhibit-info">
-                    <div>
-                        <h3>يوم التأسيس — لوحة 2</h3>
-                        <p>إبراز الهوية التراثية والعمارة والرموز الوطنية بأسلوب مبتكر.</p>
-                    </div>
-                    <span class="view-btn">استعراض اللوحة ←</span>
-                </div>
-            </div>
-
-            <div class="exhibit-card" data-category="founding" onclick="openModal(this)">
-                <div class="exhibit-img-wrapper">
-                    <span class="badge founding">يوم التأسيس</span>
-                    <img src="IMG_5712.jpeg" alt="عمل 7 - يوم التأسيس">
-                </div>
-                <div class="exhibit-info">
-                    <div>
-                        <h3>يوم التأسيس — لوحة 3</h3>
-                        <p>تصوير فني لرحلة التأسيس واستمرار المسيرة عبر الأجيال.</p>
-                    </div>
-                    <span class="view-btn">استعراض اللوحة ←</span>
-                </div>
-            </div>
-
-            <div class="exhibit-card" data-category="founding" onclick="openModal(this)">
-                <div class="exhibit-img-wrapper">
-                    <span class="badge founding">يوم التأسيس</span>
-                    <img src="IMG_5713.jpeg" alt="عمل 8 - يوم التأسيس">
-                </div>
-                <div class="exhibit-info">
-                    <div>
-                        <h3>يوم التأسيس — لوحة 4</h3>
-                        <p>تكوين إبداعي يوثق الفخر والانتماء في ذكرى التأسيس.</p>
-                    </div>
-                    <span class="view-btn">استعراض اللوحة ←</span>
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <div class="modal" id="exhibitModal" onclick="closeModal(event)">
-        <div class="modal-content">
-            <button class="close-modal" onclick="closeModal(event, true)">✕</button>
-            <div class="modal-body">
-                <img id="modalImg" src="" alt="">
-                <div class="modal-text">
-                    <h2 id="modalTitle"></h2>
-                    <p id="modalDesc"></p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <footer>
-        المتحف الرقمي — مُستضاف عبر GitHub Pages
-    </footer>
-
-    <script>
-        function filterGallery(category, btn) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            document.querySelectorAll('.exhibit-card').forEach(card => {
-                if (category === 'all' || card.dataset.category === category) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        }
-
-        function openModal(card) {
-            const img = card.querySelector('img').src;
-            const title = card.querySelector('h3').innerText;
-            const desc = card.querySelector('p').innerText;
-
-            document.getElementById('modalImg').src = img;
-            document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalDesc').innerText = desc;
-            document.getElementById('exhibitModal').classList.add('open');
-        }
-
-        function closeModal(event, force = false) {
-            if (force || event.target.id === 'exhibitModal') {
-                document.getElementById('exhibitModal').classList.remove('open');
-            }
-        }
-    </script>
-</body>
-</html>
+    .move-up { grid-column: 2; grid-row: 1; }
+    .move-left { grid-column: 1; grid-row: 2; }
+    .move-down { grid-column: 2; grid-row: 2; }
+    .move-right {
